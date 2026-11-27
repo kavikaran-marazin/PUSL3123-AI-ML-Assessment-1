@@ -14,10 +14,11 @@ The objective of Exercise 2 is to replace the Multi-Layer Perceptron (MLP) with 
 
 Using the CIFAR-10 dataset under strictly controlled, identical training settings (Adam optimizer, learning rate $\eta = 0.001$, batch size 64, 15 epochs, identical 45,000/5,000 train-validation partition, and held-out 10,000 test set), both models were trained and comprehensively evaluated.
 
-### Key Experimental Findings:
-1. **Superior Classification Accuracy:** The 3-layer CNN achieved a **Test Accuracy of 68.42%**, outperforming the 3-layer baseline MLP (**51.30%**) by an absolute margin of **+17.12%**.
-2. **Drastic Parameter Reduction (32x Efficiency):** The CNN utilized only **25,578 trainable parameters**, compared to **820,874 trainable parameters** in the baseline MLP—representing a **96.88% reduction in parameter complexity**.
-3. **Overfitting Resistance and Generalisation:** The baseline MLP exhibited pronounced overfitting: while training accuracy climbed to 74.14%, validation accuracy plateaued at 52.00% and validation loss diverged sharply from 1.3785 to 1.7610. Conversely, the CNN demonstrated robust generalisation, maintaining close tracking between training loss (0.6335) and validation loss (0.9543).
+### ### Key Experimental Findings:
+
+1. **Superior Classification Accuracy:** The 3-layer CNN achieved a test accuracy of **69.24%**, outperforming the 3-layer baseline MLP (**50.78%**) by **18.46 percentage points**.
+2. **Drastic Parameter Reduction:** The CNN utilized only **25,578 trainable parameters**, compared to **820,874** in the baseline MLP, representing a **96.88% reduction** in trainable parameters.
+3. **Improved Generalisation:** The CNN achieved a final training accuracy of **78.17%** and validation accuracy of **69.02%**, with training loss of **0.6246** and validation loss of **0.9395**. In comparison, the MLP achieved 74.06% training accuracy but only 50.78% validation accuracy, with validation loss increasing to 1.7805. These results indicate substantially better generalisation by the CNN on CIFAR-10.
 
 ---
 
@@ -100,39 +101,39 @@ $$\mathbf{\text{Total Trainable MLP Parameters}} = 786,688 + 32,896 + 1,290 = \m
 
 ---
 
-## 5. Empirical Results: All 15 Epochs Recorded
+#### 5. Empirical Results: All 15 Epochs Recorded
 
-The table below provides the verbatim epoch-by-epoch telemetry recorded during the training of both models:
+The following table presents the epoch-by-epoch training and validation metrics recorded during the verified experiment execution.
 
 | Epoch | CNN Train Loss | CNN Train Acc (%) | CNN Val Loss | CNN Val Acc (%) | MLP Train Loss | MLP Train Acc (%) | MLP Val Loss | MLP Val Acc (%) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1** | 1.4066 | 50.30% | 1.1985 | 57.34% | 1.6663 | 40.73% | 1.5899 | 44.02% |
-| **2** | 1.0992 | 61.54% | 1.0613 | 62.52% | 1.4667 | 48.41% | 1.4736 | 47.90% |
-| **3** | 0.9807 | 65.96% | 1.0392 | 64.14% | 1.3664 | 51.85% | 1.4493 | 49.94% |
-| **4** | 0.9107 | 68.38% | 0.9729 | 66.90% | 1.2890 | 54.39% | 1.3785 | 52.36% |
-| **5** | 0.8589 | 70.14% | 0.9569 | 66.92% | 1.2145 | 57.01% | 1.4324 | 50.44% |
-| **6** | 0.8181 | 71.70% | 0.9830 | 66.12% | 1.1566 | 59.04% | 1.4128 | 52.24% |
-| **7** | 0.7813 | 73.19% | 0.9681 | 66.28% | 1.0943 | 60.92% | 1.4228 | 52.14% |
-| **8** | 0.7561 | 73.94% | 0.9629 | 67.80% | 1.0421 | 63.19% | 1.4658 | 50.96% |
-| **9** | 0.7358 | 74.50% | 0.9421 | 68.20% | 0.9909 | 64.73% | 1.4883 | 52.48% |
-| **10** | 0.7095 | 75.49% | 0.9051 | 69.14% | 0.9345 | 66.86% | 1.5831 | 50.88% |
-| **11** | 0.6933 | 75.93% | 0.9424 | 68.60% | 0.8911 | 68.29% | 1.5645 | 51.64% |
-| **12** | 0.6750 | 76.75% | 0.9388 | 69.36% | 0.8444 | 69.79% | 1.5940 | 50.94% |
-| **13** | 0.6622 | 77.05% | 0.9292 | 69.52% | 0.8005 | 71.33% | 1.6798 | 50.94% |
-| **14** | 0.6466 | 77.46% | 0.9417 | 68.74% | 0.7640 | 72.56% | 1.6875 | 51.42% |
-| **15** | 0.6335 | 78.04% | 0.9543 | 68.92% | 0.7235 | 74.14% | 1.7610 | 52.00% |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1.4018 | 50.50 | 1.2262 | 56.50 | 1.6663 | 41.24 | 1.5646 | 44.52 |
+| 2 | 1.0941 | 61.72 | 1.0922 | 62.58 | 1.4743 | 48.11 | 1.4800 | 48.70 |
+| 3 | 0.9793 | 65.97 | 0.9952 | 65.16 | 1.3681 | 51.49 | 1.4544 | 48.44 |
+| 4 | 0.9066 | 68.63 | 0.9581 | 67.32 | 1.2904 | 54.23 | 1.4237 | 49.66 |
+| 5 | 0.8527 | 70.51 | 0.9539 | 67.52 | 1.2182 | 56.62 | 1.4279 | 50.60 |
+| 6 | 0.8149 | 71.70 | 0.9468 | 67.38 | 1.1554 | 59.13 | 1.4241 | 50.92 |
+| 7 | 0.7764 | 73.04 | 0.9424 | 67.42 | 1.0962 | 61.18 | 1.4189 | 52.06 |
+| 8 | 0.7491 | 74.14 | 0.9165 | 68.50 | 1.0413 | 62.98 | 1.4625 | 52.18 |
+| 9 | 0.7233 | 74.91 | 0.9427 | 68.36 | 0.9903 | 64.84 | 1.4855 | 50.82 |
+| 10 | 0.7047 | 75.66 | 0.9357 | 68.28 | 0.9403 | 66.38 | 1.5266 | 50.98 |
+| 11 | 0.6826 | 76.25 | 0.9138 | 69.76 | 0.8919 | 68.20 | 1.5496 | 51.48 |
+| 12 | 0.6615 | 77.20 | 0.9339 | 69.40 | 0.8460 | 69.58 | 1.6195 | 50.18 |
+| 13 | 0.6530 | 77.21 | 0.9527 | 69.04 | 0.8077 | 71.29 | 1.6558 | 50.04 |
+| 14 | 0.6364 | 77.88 | 0.9673 | 68.88 | 0.7595 | 72.85 | 1.7371 | 51.66 |
+| 15 | 0.6246 | 78.17 | 0.9395 | 69.02 | 0.7322 | 74.06 | 1.7805 | 50.78 |
 
-### 5.1 Final Evaluation Summary (Requirement 4)
+### ### 5.1 Final Evaluation Summary (Requirement 4)
 
-| Metric | 3-Layer MLP Baseline | 3-Layer CNN (Exercise 2) | Difference ($\Delta$) |
-|---|:---:|:---:|:---:|
-| **Trainable Parameters** | 820,874 | **25,578** | **-795,296 (-96.88%)** |
-| **Final Training Loss** | 0.7235 | **0.6335** | -0.0900 |
-| **Final Validation Loss** | 1.7610 | **0.9543** | **-0.8067** |
-| **Final Training Accuracy** | 74.14% | **78.04%** | +3.90% |
-| **Final Validation Accuracy** | 52.00% | **68.92%** | **+16.92%** |
-| **Final Unbiased Test Accuracy** | 51.30% | **68.42%** | **+17.12%** |
-| **Final Unbiased Test Loss** | 1.7617 | **0.9759** | **-0.7858** |
+| Metric | 3-Layer MLP Baseline | 3-Layer CNN (Exercise 2) | Difference |
+|---|---:|---:|---:|
+| Trainable Parameters | 820,874 | **25,578** | **-96.88%** |
+| Final Training Loss | 0.7322 | **0.6246** | -0.1076 |
+| Final Validation Loss | 1.7805 | **0.9395** | -0.8410 |
+| Final Training Accuracy | 74.06% | **78.17%** | +4.11 percentage points |
+| Final Validation Accuracy | 50.78% | **69.02%** | +18.24 percentage points |
+| Final Test Accuracy | 50.78% | **69.24%** | +18.46 percentage points |
+| Final Test Loss | 1.7687 | **0.9596** | -0.8091 |
 
 ---
 
@@ -149,13 +150,16 @@ In an image classification task, an object feature (e.g., an animal's eye or a v
 - **Parameter Efficiency:** Because the weights are tied, 16 filters in the first layer require only 448 parameters, yet they process $32 \times 32 \times 3 = 3,072$ inputs. As proven in our experiment, this reduces the parameter count from 820,874 down to 25,578.
 - **Translation Equivariance:** If an input pattern shifts by $(\Delta x, \Delta y)$, its response on the feature map shifts by the exact same offset: $f(g(x)) = g(f(x))$. When paired with `MaxPool2d`, the network acquires **local translation invariance**, ensuring that minor shifts or object movements do not perturb the classification decision.
 
-### 6.3 Analysis of Overfitting and Generalisation Gap
-The telemetry in Section 5 presents a quintessential demonstration of the **bias-variance tradeoff** and the mechanics of overfitting:
-- **MLP Generalisation Failure:** The MLP began overfitting aggressively as early as **Epoch 4**. Between Epoch 4 and Epoch 15:
-  - Training loss decreased from 1.2890 to 0.7235 (Training accuracy rose from 54.39% to 74.14%).
-  - Validation loss **diverged**, increasing from 1.3785 to 1.7610 (Validation accuracy stagnated at ~51–52%).
-  - The massive parameter space (820,874 weights) allowed the MLP to memorize idiosyncratic high-frequency noise and training sample specifics rather than generalizable visual semantics.
-- **CNN Generalisation Stability:** The CNN maintained synchronous convergence between training and validation metrics. Even at Epoch 15, the validation loss was 0.9543 with a validation accuracy of 68.92%, tracking closely with the final test accuracy of 68.42%. The structural constraints of weight sharing and local receptive fields prevented parameter explosion, constraining the model's hypothesis space to semantically viable visual representations.
+###### 6.3 Analysis of Overfitting and Generalisation Gap
+
+The experimental results demonstrate different generalisation behaviours between the MLP and CNN architectures.
+
+- **MLP Generalisation:** The MLP training loss continuously decreased from 1.6663 to 0.7322, while its training accuracy increased from 41.24% to 74.06%. However, its validation accuracy remained around 50–52%, reaching a maximum of 52.18% at Epoch 8. Validation loss increased from 1.5646 to 1.7805 by Epoch 15. This divergence between training and validation performance indicates overfitting, suggesting that the MLP learned training-specific patterns that did not generalise effectively to unseen data.
+
+- **CNN Generalisation:** The CNN achieved a final training accuracy of 78.17% and validation accuracy of 69.02%. Its best validation accuracy was 69.76% at Epoch 11. Training loss decreased consistently, while validation loss fluctuated between epochs but remained substantially lower than the MLP's final validation loss. The CNN's test accuracy of 69.24% was close to its final validation accuracy, indicating consistent performance on the held-out test set.
+
+- **Comparative Interpretation:** The CNN demonstrated stronger generalisation than the MLP. Its convolutional structure uses local receptive fields and shared weights, which reduce the number of trainable parameters and introduce useful spatial inductive biases for image classification. The experimental results support the effectiveness of these architectural properties for CIFAR-10 classification.
+
 
 ### 6.4 Hierarchical Feature Representation
 The two-stage convolutional hierarchy implemented in `ThreeLayerCNN` reflects biological visual processing:
