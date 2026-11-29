@@ -1,0 +1,19 @@
+{
+    "dataset": "CIFAR-10",
+    "architecture": "CNN with 3 trainable layers",
+    "seed": 42,
+    "batch_size": 64,
+    "epochs": 15,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "loss_function": "CrossEntropyLoss",
+    "dropout_probability": 0.3,
+    "augmentation": [
+        "RandomCrop(32, padding=4)",
+        "RandomHorizontalFlip"
+    ],
+    "training_samples": 45000,
+    "validation_samples": 5000,
+    "test_samples": 10000,
+    "parameters": 25578
+}
