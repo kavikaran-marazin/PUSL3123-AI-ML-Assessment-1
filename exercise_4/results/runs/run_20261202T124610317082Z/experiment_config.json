@@ -1,0 +1,102 @@
+{
+    "run_id": "run_20261202T124610317082Z",
+    "dataset": "CIFAR-10",
+    "seed": 42,
+    "batch_size": 64,
+    "epochs": 15,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "loss_function": "CrossEntropyLoss",
+    "training_samples": 45000,
+    "validation_samples": 5000,
+    "test_samples": 10000,
+    "variations": [
+        {
+            "key": "width_narrow",
+            "label": "Width 1: Narrow (8-16)",
+            "group": "width",
+            "level": "Narrow (8, 16)",
+            "stage1_channels": [
+                8
+            ],
+            "stage2_channels": [
+                16
+            ],
+            "conv_layers": 2,
+            "trainable_layers": 3
+        },
+        {
+            "key": "width_medium",
+            "label": "Width 2: Medium (16-32)",
+            "group": "width",
+            "level": "Medium (16, 32)",
+            "stage1_channels": [
+                16
+            ],
+            "stage2_channels": [
+                32
+            ],
+            "conv_layers": 2,
+            "trainable_layers": 3
+        },
+        {
+            "key": "width_wide",
+            "label": "Width 3: Wide (32-64)",
+            "group": "width",
+            "level": "Wide (32, 64)",
+            "stage1_channels": [
+                32
+            ],
+            "stage2_channels": [
+                64
+            ],
+            "conv_layers": 2,
+            "trainable_layers": 3
+        },
+        {
+            "key": "depth_2",
+            "label": "Depth 1: Shallow (2 Conv)",
+            "group": "depth",
+            "level": "2 Conv Layers",
+            "stage1_channels": [
+                32
+            ],
+            "stage2_channels": [
+                32
+            ],
+            "conv_layers": 2,
+            "trainable_layers": 3
+        },
+        {
+            "key": "depth_3",
+            "label": "Depth 2: Medium (3 Conv)",
+            "group": "depth",
+            "level": "3 Conv Layers",
+            "stage1_channels": [
+                32
+            ],
+            "stage2_channels": [
+                32,
+                32
+            ],
+            "conv_layers": 3,
+            "trainable_layers": 4
+        },
+        {
+            "key": "depth_4",
+            "label": "Depth 3: Deep (4 Conv)",
+            "group": "depth",
+            "level": "4 Conv Layers",
+            "stage1_channels": [
+                32,
+                32
+            ],
+            "stage2_channels": [
+                32,
+                32
+            ],
+            "conv_layers": 4,
+            "trainable_layers": 5
+        }
+    ]
+}

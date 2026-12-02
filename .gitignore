@@ -36,3 +36,6 @@ dist/
 
 #Exercise - 2
 scratch/
+
+# Exercise 4 - Previous training backups
+exercise_4/results/previous_runs_backup_*/

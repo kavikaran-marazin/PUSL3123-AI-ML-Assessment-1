@@ -1,0 +1,7 @@
+Experiment,Group,Conv Layers,Trainable Layers,Channels,Parameters,Final Train Loss,Final Val Loss,Final Train Acc (%),Final Val Acc (%),Best Val Acc (%),Test Acc (%),Test Loss,Generalisation Gap (%),Train Time (s)
+Width 1: Narrow (8-16),Width,2,3,"[8, 16]",11642,0.8775,1.0265,69.76,64.64,66.14,64.95,1.0274,5.12,25.81
+Width 2: Medium (16-32),Width,2,3,"[16, 32]",25578,0.6255,1.0176,78.25,67.44,69.2,68.95,1.003,10.81,24.3
+Width 3: Wide (32-64),Width,2,3,"[32, 64]",60362,0.3347,1.0843,88.3,70.04,71.4,70.3,1.1135,18.26,23.37
+Depth 1: Shallow (2 Conv),Depth,2,3,"[32, 32]",30634,0.5741,0.9175,79.99,70.24,70.52,69.95,0.9337,9.75,22.6
+Depth 2: Medium (3 Conv),Depth,3,4,"[32, 32, 32]",39882,0.4796,0.9303,83.36,71.2,72.82,71.06,0.9415,12.16,25.89
+Depth 3: Deep (4 Conv),Depth,4,5,"[32, 32, 32, 32]",49130,0.3689,0.9154,86.98,72.86,74.22,73.14,0.9397,14.12,38.6

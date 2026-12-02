@@ -1,0 +1,143 @@
+{
+    "run_id": "run_20261202T124610317082Z",
+    "created_at_utc": "2026-12-02T12:49:02.166400+00:00",
+    "run_directory": "results\\runs\\run_20261202T124610317082Z",
+    "dataset": "CIFAR-10",
+    "seed": 42,
+    "training": {
+        "batch_size": 64,
+        "epochs": 15,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "loss_function": "CrossEntropyLoss"
+    },
+    "split": {
+        "training_samples": 45000,
+        "validation_samples": 5000,
+        "test_samples": 10000
+    },
+    "experiments": [
+        {
+            "config": {
+                "key": "width_narrow",
+                "label": "Width 1: Narrow (8-16)",
+                "group": "width",
+                "level": "Narrow (8, 16)",
+                "stage1_channels": [
+                    8
+                ],
+                "stage2_channels": [
+                    16
+                ],
+                "conv_layers": 2,
+                "trainable_layers": 3
+            },
+            "checkpoint": "width_narrow.pth",
+            "result": "width_narrow_result.json"
+        },
+        {
+            "config": {
+                "key": "width_medium",
+                "label": "Width 2: Medium (16-32)",
+                "group": "width",
+                "level": "Medium (16, 32)",
+                "stage1_channels": [
+                    16
+                ],
+                "stage2_channels": [
+                    32
+                ],
+                "conv_layers": 2,
+                "trainable_layers": 3
+            },
+            "checkpoint": "width_medium.pth",
+            "result": "width_medium_result.json"
+        },
+        {
+            "config": {
+                "key": "width_wide",
+                "label": "Width 3: Wide (32-64)",
+                "group": "width",
+                "level": "Wide (32, 64)",
+                "stage1_channels": [
+                    32
+                ],
+                "stage2_channels": [
+                    64
+                ],
+                "conv_layers": 2,
+                "trainable_layers": 3
+            },
+            "checkpoint": "width_wide.pth",
+            "result": "width_wide_result.json"
+        },
+        {
+            "config": {
+                "key": "depth_2",
+                "label": "Depth 1: Shallow (2 Conv)",
+                "group": "depth",
+                "level": "2 Conv Layers",
+                "stage1_channels": [
+                    32
+                ],
+                "stage2_channels": [
+                    32
+                ],
+                "conv_layers": 2,
+                "trainable_layers": 3
+            },
+            "checkpoint": "depth_2.pth",
+            "result": "depth_2_result.json"
+        },
+        {
+            "config": {
+                "key": "depth_3",
+                "label": "Depth 2: Medium (3 Conv)",
+                "group": "depth",
+                "level": "3 Conv Layers",
+                "stage1_channels": [
+                    32
+                ],
+                "stage2_channels": [
+                    32,
+                    32
+                ],
+                "conv_layers": 3,
+                "trainable_layers": 4
+            },
+            "checkpoint": "depth_3.pth",
+            "result": "depth_3_result.json"
+        },
+        {
+            "config": {
+                "key": "depth_4",
+                "label": "Depth 3: Deep (4 Conv)",
+                "group": "depth",
+                "level": "4 Conv Layers",
+                "stage1_channels": [
+                    32,
+                    32
+                ],
+                "stage2_channels": [
+                    32,
+                    32
+                ],
+                "conv_layers": 4,
+                "trainable_layers": 5
+            },
+            "checkpoint": "depth_4.pth",
+            "result": "depth_4_result.json"
+        }
+    ],
+    "artifacts": {
+        "experiment_histories": "experiment_histories.json",
+        "comparison_csv": "exercise_4_comparison.csv",
+        "experiment_config": "experiment_config.json",
+        "graphs": [
+            "graphs/val_accuracy_vs_width_depth.png",
+            "graphs/training_loss_comparison.png",
+            "graphs/accuracy_curves_all.png",
+            "graphs/complexity_vs_accuracy.png"
+        ]
+    }
+}

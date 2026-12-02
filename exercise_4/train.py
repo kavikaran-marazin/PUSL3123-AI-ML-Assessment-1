@@ -8,9 +8,11 @@ checkpoints, metrics, CSV summaries, JSON histories, and comparison plots.
 """
 
 import json
+import math
 import os
 import random
 import time
+from datetime import datetime, timezone
 from typing import Dict, Tuple
 
 import matplotlib.pyplot as plt
@@ -34,6 +36,13 @@ VAL_SIZE = 5000
 CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
 CIFAR10_STD = (0.2470, 0.2435, 0.2616)
 
+GRAPH_FILENAMES = (
+    "val_accuracy_vs_width_depth.png",
+    "training_loss_comparison.png",
+    "accuracy_curves_all.png",
+    "complexity_vs_accuracy.png",
+)
+
 
 def set_seed(seed: int = SEED) -> None:
     """Fix random seeds for reproducible splits, initialisations, and shuffling."""
@@ -43,6 +52,9 @@ def set_seed(seed: int = SEED) -> None:
     if torch.cuda.is_available():
         torch.cuda.manual_seed(seed)
         torch.cuda.manual_seed_all(seed)
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
 
 
 def _dataset_to_tensor_dataset(dataset) -> TensorDataset:
@@ -80,7 +92,14 @@ def get_dataloaders(
         full_train_tensor, [train_size, val_size], generator=generator
     )
 
-    train_loader = DataLoader(train_subset, batch_size=batch_size, shuffle=True, num_workers=0)
+    loader_generator = torch.Generator().manual_seed(seed)
+    train_loader = DataLoader(
+        train_subset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=0,
+        generator=loader_generator,
+    )
     val_loader = DataLoader(val_subset, batch_size=batch_size, shuffle=False, num_workers=0)
     test_loader = DataLoader(test_tensor, batch_size=batch_size, shuffle=False, num_workers=0)
     return train_loader, val_loader, test_loader
@@ -149,9 +168,12 @@ def run_single_experiment(
     epochs: int = EPOCHS,
     lr: float = LEARNING_RATE,
     seed: int = SEED,
+    run_id: str = "unmanaged",
 ) -> Dict:
     """Train and evaluate one architecture variation under controlled settings."""
     set_seed(seed)
+    if getattr(train_loader, "generator", None) is not None:
+        train_loader.generator.manual_seed(seed)
     model = build_model(config).to(device)
     params = count_trainable_parameters(model)
 
@@ -192,12 +214,16 @@ def run_single_experiment(
     torch.save(model.state_dict(), ckpt_path)
 
     payload = {
-        "config": config,
+        "run_id": run_id,
+        "seed": seed,
+        "config": dict(config),
         "parameters": params,
         "training_time_sec": round(elapsed_sec, 2),
         "history": history,
         "test_loss": round(test_loss, 4),
         "test_accuracy": round(test_acc, 2),
+        "checkpoint_filename": os.path.basename(ckpt_path),
+        "result_filename": os.path.basename(result_path),
     }
     with open(result_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=4)
@@ -211,6 +237,224 @@ def run_single_experiment(
     )
 
     return payload
+
+
+def create_run_directory(results_root: str) -> Tuple[str, str]:
+    """Create a unique, non-overwriting directory for one complete run."""
+    runs_root = os.path.join(results_root, "runs")
+    os.makedirs(runs_root, exist_ok=True)
+
+    while True:
+        run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%S%fZ")
+        run_dir = os.path.join(runs_root, run_id)
+        try:
+            os.makedirs(run_dir)
+            return run_id, run_dir
+        except FileExistsError:
+            time.sleep(0.001)
+
+
+def build_summary_rows(all_results: Dict[str, Dict]) -> list[Dict]:
+    """Build the CSV rows directly from the in-memory experiment payloads."""
+    rows = []
+    for cfg in EXPERIMENT_CONFIGS:
+        key = cfg["key"]
+        if key not in all_results:
+            raise RuntimeError(f"Missing in-memory result for experiment '{key}'.")
+        res = all_results[key]
+        hist = res["history"]
+        rows.append({
+            "Experiment": cfg["label"],
+            "Group": cfg["group"].capitalize(),
+            "Conv Layers": cfg["conv_layers"],
+            "Trainable Layers": cfg["trainable_layers"],
+            "Channels": str(cfg["stage1_channels"] + cfg["stage2_channels"]),
+            "Parameters": res["parameters"],
+            "Final Train Loss": round(hist["train_loss"][-1], 4),
+            "Final Val Loss": round(hist["val_loss"][-1], 4),
+            "Final Train Acc (%)": round(hist["train_accuracy"][-1], 2),
+            "Final Val Acc (%)": round(hist["val_accuracy"][-1], 2),
+            "Best Val Acc (%)": round(max(hist["val_accuracy"]), 2),
+            "Test Acc (%)": res["test_accuracy"],
+            "Test Loss": res["test_loss"],
+            "Generalisation Gap (%)": round(
+                hist["train_accuracy"][-1] - hist["val_accuracy"][-1], 2
+            ),
+            "Train Time (s)": res["training_time_sec"],
+        })
+    return rows
+
+
+def _assert_close(actual, expected, label: str, tolerance: float = 1e-4) -> None:
+    try:
+        matches = math.isclose(
+            float(actual), float(expected), rel_tol=0.0, abs_tol=tolerance
+        )
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f"Artifact validation failed for {label}: non-numeric value {actual!r}."
+        ) from exc
+    if not matches:
+        raise RuntimeError(
+            f"Artifact validation failed for {label}: actual={actual}, expected={expected}."
+        )
+
+
+def validate_artifacts(
+    run_id: str,
+    run_dir: str,
+    all_results: Dict[str, Dict],
+    summary_df: pd.DataFrame,
+) -> None:
+    """Verify that all persisted artifacts agree with one in-memory run."""
+    expected_keys = [cfg["key"] for cfg in EXPERIMENT_CONFIGS]
+    if list(all_results.keys()) != expected_keys:
+        raise RuntimeError(
+            f"Expected results for {expected_keys}, received {list(all_results.keys())}."
+        )
+
+    required_files = (
+        "experiment_histories.json",
+        "exercise_4_comparison.csv",
+        "experiment_config.json",
+        "run_manifest.json",
+    )
+    for filename in required_files:
+        path = os.path.join(run_dir, filename)
+        if not os.path.isfile(path):
+            raise RuntimeError(f"Required artifact is missing: {path}")
+
+    for filename in GRAPH_FILENAMES:
+        path = os.path.join(run_dir, "graphs", filename)
+        if not os.path.isfile(path):
+            raise RuntimeError(f"Required graph is missing: {path}")
+
+    with open(os.path.join(run_dir, "experiment_histories.json"), "r", encoding="utf-8") as f:
+        persisted_histories = json.load(f)
+    if list(persisted_histories.keys()) != expected_keys:
+        raise RuntimeError("Consolidated histories do not contain exactly the six experiments.")
+
+    csv_path = os.path.join(run_dir, "exercise_4_comparison.csv")
+    try:
+        persisted_csv = pd.read_csv(csv_path)
+    except Exception as exc:
+        raise RuntimeError(f"Unable to read persisted CSV: {csv_path}") from exc
+
+    required_csv_columns = {
+        "Experiment",
+        "Parameters",
+        "Final Train Loss",
+        "Final Val Loss",
+        "Final Train Acc (%)",
+        "Final Val Acc (%)",
+        "Best Val Acc (%)",
+        "Test Acc (%)",
+        "Test Loss",
+        "Generalisation Gap (%)",
+        "Train Time (s)",
+    }
+    missing_csv_columns = required_csv_columns.difference(persisted_csv.columns)
+    if missing_csv_columns:
+        raise RuntimeError(
+            f"CSV is missing required columns: {sorted(missing_csv_columns)}"
+        )
+    if len(persisted_csv) != len(expected_keys):
+        raise RuntimeError(
+            f"CSV must contain exactly six experiment rows; found {len(persisted_csv)}."
+        )
+    if persisted_csv["Experiment"].duplicated().any():
+        duplicates = persisted_csv.loc[
+            persisted_csv["Experiment"].duplicated(keep=False), "Experiment"
+        ].tolist()
+        raise RuntimeError(f"CSV contains duplicate experiment names: {duplicates}")
+    expected_labels = [cfg["label"] for cfg in EXPERIMENT_CONFIGS]
+    actual_labels = persisted_csv["Experiment"].tolist()
+    if set(actual_labels) != set(expected_labels):
+        raise RuntimeError(
+            f"CSV experiment names do not match configurations: {actual_labels}"
+        )
+
+    manifest_path = os.path.join(run_dir, "run_manifest.json")
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    if manifest.get("run_id") != run_id:
+        raise RuntimeError(f"Manifest run_id does not match current run: {manifest_path}")
+    manifest_experiments = manifest.get("experiments")
+    if not isinstance(manifest_experiments, list) or len(manifest_experiments) != len(expected_keys):
+        raise RuntimeError("Manifest must contain exactly six experiment entries.")
+    manifest_configs = [entry.get("config") for entry in manifest_experiments]
+    if manifest_configs != EXPERIMENT_CONFIGS:
+        raise RuntimeError("Manifest experiment configurations do not match model.py.")
+
+    def require_manifest_artifact(relative_path: str, description: str) -> None:
+        if not isinstance(relative_path, str) or not relative_path:
+            raise RuntimeError(f"Manifest contains an invalid {description} path.")
+        artifact_path = os.path.abspath(os.path.join(run_dir, relative_path))
+        run_root = os.path.abspath(run_dir)
+        if os.path.commonpath([run_root, artifact_path]) != run_root:
+            raise RuntimeError(f"Manifest {description} escapes the run directory: {relative_path}")
+        if not os.path.isfile(artifact_path):
+            raise RuntimeError(f"Manifest-referenced {description} is missing: {artifact_path}")
+
+    manifest_artifacts = manifest.get("artifacts", {})
+    for artifact_name in ("experiment_histories", "comparison_csv", "experiment_config"):
+        require_manifest_artifact(manifest_artifacts.get(artifact_name), artifact_name)
+    graph_paths = manifest_artifacts.get("graphs")
+    if not isinstance(graph_paths, list) or set(graph_paths) != {f"graphs/{name}" for name in GRAPH_FILENAMES}:
+        raise RuntimeError("Manifest graph paths do not match the required graph set.")
+    for graph_path in graph_paths:
+        require_manifest_artifact(graph_path, "graph")
+    for entry in manifest_experiments:
+        key = entry["config"]["key"]
+        require_manifest_artifact(entry.get("checkpoint"), f"{key} checkpoint")
+        require_manifest_artifact(entry.get("result"), f"{key} result JSON")
+
+    for cfg in EXPERIMENT_CONFIGS:
+        key = cfg["key"]
+        result_path = os.path.join(run_dir, f"{key}_result.json")
+        checkpoint_path = os.path.join(run_dir, f"{key}.pth")
+        if not os.path.isfile(result_path):
+            raise RuntimeError(f"Individual result JSON is missing: {result_path}")
+        if not os.path.isfile(checkpoint_path):
+            raise RuntimeError(f"Checkpoint is missing: {checkpoint_path}")
+
+        with open(result_path, "r", encoding="utf-8") as f:
+            individual = json.load(f)
+        aggregate = persisted_histories[key]
+        expected = all_results[key]
+
+        if individual != expected or aggregate != expected:
+            raise RuntimeError(
+                f"Metrics mismatch for '{key}' between in-memory, individual JSON, "
+                "and consolidated JSON results."
+            )
+
+        if individual["run_id"] != run_id:
+            raise RuntimeError(f"Unexpected run_id in {result_path}.")
+        if individual["checkpoint_filename"] != f"{key}.pth":
+            raise RuntimeError(f"Checkpoint mapping is invalid in {result_path}.")
+
+        row = persisted_csv[persisted_csv["Experiment"] == cfg["label"]]
+        if len(row) != 1:
+            raise RuntimeError(f"CSV row is missing or duplicated for '{key}'.")
+        row = row.iloc[0]
+        hist = aggregate["history"]
+        csv_values = {
+            "Parameters": aggregate["parameters"],
+            "Final Train Loss": round(hist["train_loss"][-1], 4),
+            "Final Val Loss": round(hist["val_loss"][-1], 4),
+            "Final Train Acc (%)": round(hist["train_accuracy"][-1], 2),
+            "Final Val Acc (%)": round(hist["val_accuracy"][-1], 2),
+            "Best Val Acc (%)": round(max(hist["val_accuracy"]), 2),
+            "Test Acc (%)": aggregate["test_accuracy"],
+            "Test Loss": aggregate["test_loss"],
+            "Generalisation Gap (%)": round(
+                hist["train_accuracy"][-1] - hist["val_accuracy"][-1], 2
+            ),
+            "Train Time (s)": aggregate["training_time_sec"],
+        }
+        for column, value in csv_values.items():
+            _assert_close(row[column], value, f"{key} CSV column '{column}'")
 
 
 def generate_plots(all_results: Dict[str, Dict], graphs_dir: str) -> None:
@@ -334,74 +578,113 @@ def main() -> None:
     base_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(base_dir)
     data_dir = os.path.join(project_root, "data")
-    results_dir = os.path.join(base_dir, "results")
-    graphs_dir = os.path.join(base_dir, "graphs")
-    os.makedirs(results_dir, exist_ok=True)
+    results_root = os.path.join(base_dir, "results")
+    run_id, results_dir = create_run_directory(results_root)
+    graphs_dir = os.path.join(results_dir, "graphs")
     os.makedirs(graphs_dir, exist_ok=True)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Active Device: {device}")
 
-    train_loader, val_loader, test_loader = get_dataloaders(data_dir=data_dir)
-    print("DataLoaders ready (45,000 train / 5,000 val / 10,000 test).")
+    try:
+        train_loader, val_loader, test_loader = get_dataloaders(data_dir=data_dir)
+        print("DataLoaders ready (45,000 train / 5,000 val / 10,000 test).")
 
-    all_results: Dict[str, Dict] = {}
-    summary_rows = []
+        all_results: Dict[str, Dict] = {}
+        for cfg in EXPERIMENT_CONFIGS:
+            res = run_single_experiment(
+                config=cfg,
+                train_loader=train_loader,
+                val_loader=val_loader,
+                test_loader=test_loader,
+                device=device,
+                results_dir=results_dir,
+                run_id=run_id,
+            )
+            if cfg["key"] in all_results:
+                raise RuntimeError(f"Duplicate experiment key: {cfg['key']}")
+            all_results[cfg["key"]] = res
 
-    for cfg in EXPERIMENT_CONFIGS:
-        res = run_single_experiment(
-            config=cfg,
-            train_loader=train_loader,
-            val_loader=val_loader,
-            test_loader=test_loader,
-            device=device,
-            results_dir=results_dir,
-        )
-        all_results[cfg["key"]] = res
-        hist = res["history"]
-        summary_rows.append({
-            "Experiment": cfg["label"],
-            "Group": cfg["group"].capitalize(),
-            "Conv Layers": cfg["conv_layers"],
-            "Trainable Layers": cfg["trainable_layers"],
-            "Channels": str(cfg["stage1_channels"] + cfg["stage2_channels"]),
-            "Parameters": res["parameters"],
-            "Final Train Loss": round(hist["train_loss"][-1], 4),
-            "Final Val Loss": round(hist["val_loss"][-1], 4),
-            "Final Train Acc (%)": round(hist["train_accuracy"][-1], 2),
-            "Final Val Acc (%)": round(hist["val_accuracy"][-1], 2),
-            "Best Val Acc (%)": round(max(hist["val_accuracy"]), 2),
-            "Test Acc (%)": res["test_accuracy"],
-            "Test Loss": res["test_loss"],
-            "Generalisation Gap (%)": round(hist["train_accuracy"][-1] - hist["val_accuracy"][-1], 2),
-            "Train Time (s)": res["training_time_sec"],
-        })
+        if len(all_results) != len(EXPERIMENT_CONFIGS):
+            raise RuntimeError("The run did not produce all six experiment results.")
 
-    df = pd.DataFrame(summary_rows)
-    df.to_csv(os.path.join(results_dir, "exercise_4_comparison.csv"), index=False)
+        df = pd.DataFrame(build_summary_rows(all_results))
+        df.to_csv(os.path.join(results_dir, "exercise_4_comparison.csv"), index=False)
 
-    with open(os.path.join(results_dir, "experiment_histories.json"), "w", encoding="utf-8") as f:
-        json.dump(all_results, f, indent=4)
+        with open(os.path.join(results_dir, "experiment_histories.json"), "w", encoding="utf-8") as f:
+            json.dump(all_results, f, indent=4)
 
-    config_payload = {
-        "dataset": "CIFAR-10",
-        "seed": SEED,
-        "batch_size": BATCH_SIZE,
-        "epochs": EPOCHS,
-        "learning_rate": LEARNING_RATE,
-        "optimizer": "Adam",
-        "loss_function": "CrossEntropyLoss",
-        "training_samples": 45000,
-        "validation_samples": 5000,
-        "test_samples": 10000,
-        "variations": EXPERIMENT_CONFIGS,
-    }
-    with open(os.path.join(results_dir, "experiment_config.json"), "w", encoding="utf-8") as f:
-        json.dump(config_payload, f, indent=4)
+        config_payload = {
+            "run_id": run_id,
+            "dataset": "CIFAR-10",
+            "seed": SEED,
+            "batch_size": BATCH_SIZE,
+            "epochs": EPOCHS,
+            "learning_rate": LEARNING_RATE,
+            "optimizer": "Adam",
+            "loss_function": "CrossEntropyLoss",
+            "training_samples": 45000,
+            "validation_samples": 5000,
+            "test_samples": 10000,
+            "variations": EXPERIMENT_CONFIGS,
+        }
+        with open(os.path.join(results_dir, "experiment_config.json"), "w", encoding="utf-8") as f:
+            json.dump(config_payload, f, indent=4)
 
-    generate_plots(all_results, graphs_dir)
-    print("\n=== EXERCISE 4 SUMMARY ===")
-    print(df.to_string(index=False))
+        generate_plots(all_results, graphs_dir)
+
+        manifest = {
+            "run_id": run_id,
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
+            "run_directory": os.path.relpath(results_dir, base_dir),
+            "dataset": "CIFAR-10",
+            "seed": SEED,
+            "training": {
+                "batch_size": BATCH_SIZE,
+                "epochs": EPOCHS,
+                "learning_rate": LEARNING_RATE,
+                "optimizer": "Adam",
+                "loss_function": "CrossEntropyLoss",
+            },
+            "split": {
+                "training_samples": 45000,
+                "validation_samples": 5000,
+                "test_samples": 10000,
+            },
+            "experiments": [
+                {
+                    "config": cfg,
+                    "checkpoint": f"{cfg['key']}.pth",
+                    "result": f"{cfg['key']}_result.json",
+                }
+                for cfg in EXPERIMENT_CONFIGS
+            ],
+            "artifacts": {
+                "experiment_histories": "experiment_histories.json",
+                "comparison_csv": "exercise_4_comparison.csv",
+                "experiment_config": "experiment_config.json",
+                "graphs": [f"graphs/{filename}" for filename in GRAPH_FILENAMES],
+            },
+        }
+        with open(os.path.join(results_dir, "run_manifest.json"), "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=4)
+
+        validate_artifacts(run_id, results_dir, all_results, df)
+        completion = {
+            "run_id": run_id,
+            "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "validated_experiment_count": len(all_results),
+        }
+        with open(os.path.join(results_dir, "run_complete.json"), "w", encoding="utf-8") as f:
+            json.dump(completion, f, indent=4)
+        print(f"\nRun completed and validated: {results_dir}")
+        print("\n=== EXERCISE 4 SUMMARY ===")
+        print(df.to_string(index=False))
+    except Exception as exc:
+        raise RuntimeError(
+            f"Exercise 4 run '{run_id}' failed. Partial artifacts were preserved at "
+            f"'{results_dir}'. Reason: {exc}"
+        ) from exc
 
 
 if __name__ == "__main__":
