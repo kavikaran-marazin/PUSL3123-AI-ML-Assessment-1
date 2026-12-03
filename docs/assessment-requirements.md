@@ -4,7 +4,7 @@
 
 **Official source:** PUSL3123 – AI and Machine Learning, Assessment Brief 2026–2027.
 
-**Source file:** `docs/reference/PUSL3123_Assessment_Brief_26-27.pdf`
+**Source file:** [`docs/reference/PUSL3123_Assessment_Brief 26-27.pdf`](reference/PUSL3123_Assessment_Brief%2026-27.pdf)
 
 **Authority:** The official assessment brief is the primary authority for all assessment requirements.
 
@@ -90,14 +90,12 @@ The exact validation split ratio is a team decision, not a specified value in th
 
 **Source:** Assessment Brief, page 5.
 
-### Planned artifacts and evidence
+### Verified artifacts and evidence
 
-- `notebooks/Exercise_1_MLP.ipynb`
-- MLP architecture and configuration.
-- Dataset preprocessing and training implementation.
-- Training and test performance metrics.
-- Training and validation loss plot.
-- Explanation of the selected activation, loss and optimiser.
+- [`notebooks/exercise_1_mlp.ipynb`](../notebooks/exercise_1_mlp.ipynb)
+- [`exercise_1/results/mlp_results.json`](../exercise_1/results/mlp_results.json)
+- [`exercise_1/graphs/mlp_loss.png`](../exercise_1/graphs/mlp_loss.png) and [`mlp_accuracy.png`](../exercise_1/graphs/mlp_accuracy.png)
+- The notebook contains the MLP architecture, preprocessing, training, evaluation and critical discussion.
 
 ---
 
@@ -118,14 +116,14 @@ The exact validation split ratio is a team decision, not a specified value in th
 
 **Source:** Assessment Brief, page 5.
 
-### Planned artifacts and evidence
+### Verified artifacts and evidence
 
-- `notebooks/Exercise_2_CNN.ipynb`
-- CNN architecture and configuration.
-- Training and evaluation results.
-- Trainable parameter counts.
-- MLP versus CNN comparison.
-- Discussion of convolutional feature learning.
+- [`notebooks/Exercise_2_CNN.ipynb`](../notebooks/Exercise_2_CNN.ipynb)
+- [`exercise_2/model.py`](../exercise_2/model.py) and [`exercise_2/train.py`](../exercise_2/train.py)
+- [`exercise_2/results/exercise_2_results.json`](../exercise_2/results/exercise_2_results.json)
+- [`exercise_2/exercise_2_cnn_vs_mlp_curves.png`](../exercise_2/exercise_2_cnn_vs_mlp_curves.png)
+- [`exercise_2/EXERCISE_2_REPORT.md`](../exercise_2/EXERCISE_2_REPORT.md)
+- The comparison graph uses the repository-aware path `exercise_2/exercise_2_cnn_vs_mlp_curves.png`; the obsolete `exercise_2_comparison.png` name is not used.
 
 ---
 
@@ -152,7 +150,7 @@ Additional requirements:
 
 **Source:** Assessment Brief, pages 5–6.
 
-### Planned experiments
+### Implemented experiments
 
 | Experiment | Description |
 |---|---|
@@ -160,14 +158,14 @@ Additional requirements:
 | Dropout | Baseline CNN with dropout |
 | Data augmentation | Baseline CNN with training-image augmentation |
 
-### Planned artifacts and evidence
+### Verified artifacts and evidence
 
-- `notebooks/Exercise_3_Regularisation.ipynb`
-- Experiment configurations.
-- Comparative results table or graph.
-- Training accuracy and test accuracy.
-- Difference between training and test accuracy.
-- Critical discussion of generalisation.
+- [`notebooks/Exercise_3_Regularisation.ipynb`](../notebooks/Exercise_3_Regularisation.ipynb)
+- [`exercise_3/results/experiment_config.json`](../exercise_3/results/experiment_config.json)
+- [`exercise_3/results/exercise_3_comparison.csv`](../exercise_3/results/exercise_3_comparison.csv)
+- [`exercise_3/results/experiment_histories.json`](../exercise_3/results/experiment_histories.json)
+- Four graphs under [`exercise_3/graphs/`](../exercise_3/graphs/)
+- The notebook contains the independent baseline, dropout and augmentation experiments and evidence-based discussion.
 
 ---
 
@@ -192,16 +190,15 @@ Use a CNN architecture to investigate model width and depth.
 
 **Source:** Assessment Brief, page 6.
 
-### Planned artifacts and evidence
+### Verified artifacts and evidence
 
-- `notebooks/Exercise_4_Width_Depth.ipynb`
-- Three width variations.
-- Three depth variations.
-- Six experiment results.
-- Validation accuracy comparisons.
-- Training loss comparisons.
-- Trainable parameter counts.
-- Appropriate graphs and critical discussion.
+- [`notebooks/Exercise_4_Width_Depth.ipynb`](../notebooks/Exercise_4_Width_Depth.ipynb) provides analysis, result validation, visualisations and critical discussion.
+- [`exercise_4/model.py`](../exercise_4/model.py) provides the reusable CNN implementation and six configurations.
+- [`exercise_4/train.py`](../exercise_4/train.py) provides dataset preparation, training, evaluation and artifact generation.
+- The authoritative completed run is under `exercise_4/results/runs/run_20261202T124610317082Z/` and contains six checkpoints, six individual JSON files, consolidated histories, CSV, manifest, completion marker and four graphs.
+- [`exercise_4/README.md`](../exercise_4/README.md) documents execution and preservation of the completed run.
+
+The Exercise 4 notebook is intentionally analysis-only; training and direct model evaluation are provided by `model.py` and `train.py`. The notebook validates the completed run without retraining or overwriting artifacts.
 
 ---
 
@@ -316,26 +313,26 @@ Use this table to connect each official requirement to its implementation and ev
 
 | ID | Requirement | Official location | Planned evidence | Status |
 |---|---|---|---|---|
-| DATA-01 | Use CIFAR-10 | Page 5 | Dataset preparation | Pending |
-| DATA-02 | Preserve original test partition | Page 5 | Dataset split verification | Pending |
-| EX1-01 | Three trainable MLP layers | Page 5 | Exercise 1 notebook | Pending |
-| EX1-02 | Preprocessing, training and evaluation | Page 5 | Exercise 1 notebook | Pending |
-| EX1-03 | Training and test performance | Page 5 | Results and metrics | Pending |
-| EX1-04 | Training and validation loss plots | Page 5 | Loss graph | Pending |
-| EX2-01 | Three trainable CNN layers | Page 5 | Exercise 2 notebook | Pending |
-| EX2-02 | Same dataset partitions and comparable settings | Page 5 | Experiment configuration | Pending |
-| EX2-03 | MLP/CNN comparison | Page 5 | Comparison table and discussion | Pending |
-| EX3-01 | Independent dropout and augmentation experiments | Pages 5–6 | Exercise 3 notebook | Pending |
-| EX3-02 | Consistent partitions and conditions | Page 6 | Experiment records | Pending |
-| EX3-03 | Training/test accuracy comparison | Page 6 | Comparative table or graph | Pending |
-| EX4-01 | Three width variations | Page 6 | Exercise 4 notebook | Pending |
-| EX4-02 | Three depth variations | Page 6 | Exercise 4 notebook | Pending |
-| EX4-03 | Evaluate all six variations | Page 6 | Experiment results | Pending |
-| EX4-04 | Record validation accuracy, training loss and parameters | Page 6 | Results table | Pending |
-| EX4-05 | Visualise and discuss results | Page 6 | Graphs and analysis | Pending |
+| DATA-01 | Use CIFAR-10 | Page 5 | CIFAR-10 loading in all exercise notebooks and training scripts | Verified |
+| DATA-02 | Preserve original test partition | Page 5 | 45,000/5,000 training-validation split plus isolated 10,000-image test loaders | Verified |
+| EX1-01 | Three trainable MLP layers | Page 5 | [`notebooks/exercise_1_mlp.ipynb`](../notebooks/exercise_1_mlp.ipynb) | Verified |
+| EX1-02 | Preprocessing, training and evaluation | Page 5 | Exercise 1 notebook dataset, training and evaluation cells | Verified |
+| EX1-03 | Training and test performance | Page 5 | [`exercise_1/results/mlp_results.json`](../exercise_1/results/mlp_results.json) and notebook outputs | Verified |
+| EX1-04 | Training and validation loss plots | Page 5 | [`exercise_1/graphs/mlp_loss.png`](../exercise_1/graphs/mlp_loss.png) | Verified |
+| EX2-01 | Three trainable CNN layers | Page 5 | [`notebooks/Exercise_2_CNN.ipynb`](../notebooks/Exercise_2_CNN.ipynb) and [`exercise_2/model.py`](../exercise_2/model.py) | Verified |
+| EX2-02 | Same dataset partitions and comparable settings | Page 5 | Exercise 2 notebook configuration and [`exercise_2/results/exercise_2_results.json`](../exercise_2/results/exercise_2_results.json) | Verified |
+| EX2-03 | MLP/CNN comparison | Page 5 | Comparison JSON, [`exercise_2/exercise_2_cnn_vs_mlp_curves.png`](../exercise_2/exercise_2_cnn_vs_mlp_curves.png) and [`EXERCISE_2_REPORT.md`](../exercise_2/EXERCISE_2_REPORT.md) | Verified |
+| EX3-01 | Independent dropout and augmentation experiments | Pages 5–6 | [`notebooks/Exercise_3_Regularisation.ipynb`](../notebooks/Exercise_3_Regularisation.ipynb) and saved experiment artifacts | Verified |
+| EX3-02 | Consistent partitions and conditions | Page 6 | [`exercise_3/results/experiment_config.json`](../exercise_3/results/experiment_config.json) and notebook split code | Verified |
+| EX3-03 | Training/test accuracy comparison | Page 6 | [`exercise_3/results/exercise_3_comparison.csv`](../exercise_3/results/exercise_3_comparison.csv) and graphs | Verified |
+| EX4-01 | Three width variations | Page 6 | `exercise_4/model.py` configurations and completed run manifest | Verified |
+| EX4-02 | Three depth variations | Page 6 | `exercise_4/model.py` configurations and completed run manifest | Verified |
+| EX4-03 | Evaluate all six variations | Page 6 | `exercise_4/train.py` and six completed-run result JSON files | Verified |
+| EX4-04 | Record validation accuracy, training loss and parameters | Page 6 | Completed-run `experiment_histories.json` and `exercise_4_comparison.csv` | Verified |
+| EX4-05 | Visualise and discuss results | Page 6 | Four completed-run graphs and analysis in the Exercise 4 notebook | Verified |
 | SUB-01 | 3,000-word PDF report | Page 6 | Final report | Pending |
-| SUB-02 | Four separate Jupyter Notebooks in ZIP | Page 7 | Source code ZIP | Pending |
-| SUB-03 | Include dependencies and reproduction instructions | Page 7 | Requirements and README | Pending |
+| SUB-02 | Four separate Jupyter Notebooks in ZIP | Page 7 | Source code ZIP; Exercise 4 supporting scripts require inclusion/confirmation | Pending |
+| SUB-03 | Include dependencies and reproduction instructions | Page 7 | [`requirements.txt`](../requirements.txt), platform requirements files and repository README files | Verified |
 | AI-01 | Follow Assisted Work policy and declare AI use | Pages 7 and 14 | AI declaration | Pending |
 
 ---

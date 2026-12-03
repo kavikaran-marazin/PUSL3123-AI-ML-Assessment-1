@@ -20,8 +20,13 @@ from torch.utils.data import DataLoader, random_split
 import torchvision
 import torchvision.transforms as transforms
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from model import ThreeLayerCNN, ThreeLayerMLP, count_trainable_parameters, print_model_summary
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+COMPARISON_GRAPH_PATH = REPOSITORY_ROOT / "exercise_2" / "exercise_2_cnn_vs_mlp_curves.png"
 
 
 def set_seed(seed: int = 42):
@@ -172,7 +177,7 @@ def run_experiment(model, train_loader, val_loader, test_loader, epochs=15, lr=0
     return history, test_loss, test_acc
 
 
-def plot_comparison(cnn_hist, mlp_hist, save_path="comparison_plot.png"):
+def plot_comparison(cnn_hist, mlp_hist, save_path=COMPARISON_GRAPH_PATH):
     epochs = range(1, len(cnn_hist['train_loss']) + 1)
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
     
@@ -199,6 +204,8 @@ def plot_comparison(cnn_hist, mlp_hist, save_path="comparison_plot.png"):
     axes[1].grid(True)
     
     plt.tight_layout()
+    save_path = Path(save_path)
+    save_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(save_path, dpi=300)
     print(f"Plot saved to: {save_path}")
 
@@ -231,7 +238,7 @@ if __name__ == "__main__":
     )
     
     # 5. Save Comparison Plot
-    plot_comparison(cnn_hist, mlp_hist, save_path="exercise_2_comparison.png")
+    plot_comparison(cnn_hist, mlp_hist, save_path=COMPARISON_GRAPH_PATH)
     
     # 6. Summary Comparison Table
     print("\n================ COMPARATIVE SUMMARY ================")

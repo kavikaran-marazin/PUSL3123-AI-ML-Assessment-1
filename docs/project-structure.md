@@ -8,8 +8,9 @@ This layout separates reusable code, exploratory notebooks, generated experiment
 - `src/evaluation/`: future evaluation and metrics code.
 - `src/utils/`: future shared helpers.
 - `notebooks/`: notebooks, if useful and permitted by the brief.
-- `experiments/results/`: structured result summaries.
-- `experiments/plots/`: generated visualizations.
+- `exercise_1/results/`: preserved Exercise 1 result summaries.
+- `exercise_1/graphs/`: preserved Exercise 1 visualizations.
+- `experiments/logs/`: shared experiment-log location.
 - `experiments/logs/`: run logs.
 - `checkpoints/`: saved model state, subject to storage/submission rules.
 - `reports/`: report drafts and final assessment materials.

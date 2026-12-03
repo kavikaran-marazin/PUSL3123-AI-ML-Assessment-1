@@ -1,0 +1,2 @@
+# CI uses the portable CPU baseline and never trains models.
+-r requirements.txt

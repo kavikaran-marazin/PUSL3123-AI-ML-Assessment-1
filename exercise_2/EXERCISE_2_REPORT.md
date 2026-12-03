@@ -16,8 +16,8 @@ Using the CIFAR-10 dataset under strictly controlled, identical training setting
 
 ### ### Key Experimental Findings:
 
-1. **Superior Classification Accuracy:** The 3-layer CNN achieved a test accuracy of **69.24%**, outperforming the 3-layer baseline MLP (**50.78%**) by **18.46 percentage points**.
-2. **Drastic Parameter Reduction:** The CNN utilized only **25,578 trainable parameters**, compared to **820,874** in the baseline MLP, representing a **96.88% reduction** in trainable parameters.
+1. **Superior Classification Accuracy:** The 3-layer CNN achieved a test accuracy of **69.24%**, outperforming the 3-layer comparison MLP (**50.78%**) by **18.46 percentage points**.
+2. **Drastic Parameter Reduction:** The CNN utilized only **25,578 trainable parameters**, compared to **820,874** in the comparison MLP, representing a **96.88% reduction** in trainable parameters.
 3. **Improved Generalisation:** The CNN achieved a final training accuracy of **78.17%** and validation accuracy of **69.02%**, with training loss of **0.6246** and validation loss of **0.9395**. In comparison, the MLP achieved 74.06% training accuracy but only 50.78% validation accuracy, with validation loss increasing to 1.7805. These results indicate substantially better generalisation by the CNN on CIFAR-10.
 
 ---
@@ -160,6 +160,8 @@ The experimental results demonstrate different generalisation behaviours between
 
 - **Comparative Interpretation:** The CNN demonstrated stronger generalisation than the MLP. Its convolutional structure uses local receptive fields and shared weights, which reduce the number of trainable parameters and introduce useful spatial inductive biases for image classification. The experimental results support the effectiveness of these architectural properties for CIFAR-10 classification.
 
+The comparison is not a fully controlled architecture-only experiment. The comparison MLP is `3072 → 256 → 128 → 10` with 820,874 parameters, whereas Exercise 1 uses `3072 → 512 → 256 → 10` with 1,707,274 parameters. This notebook also uses batch size 64 and 15 epochs, while Exercise 1 used batch size 128 and 10 epochs. These results therefore compare the recorded CNN with this smaller MLP under the recorded settings; they do not isolate convolution as the only causal difference.
+
 
 ### 6.4 Hierarchical Feature Representation
 The two-stage convolutional hierarchy implemented in `ThreeLayerCNN` reflects biological visual processing:
@@ -174,8 +176,8 @@ The two-stage convolutional hierarchy implemented in `ThreeLayerCNN` reflects bi
 
 All corresponding source files for Exercise 2 are organized in the project workspace:
 
-- **Jupyter Notebook:** [`exercise_2/Exercise_2_CNN.ipynb`](file:///c:/Users/Asus/Desktop/AI&ML/PUSL3123-AI-ML-Assessment-1/exercise_2/Exercise_2_CNN.ipynb) (Executable notebook with pure English explanations, ready for ZIP archive submission).
-- **Model Definitions:** [`exercise_2/model.py`](file:///c:/Users/Asus/Desktop/AI&ML/PUSL3123-AI-ML-Assessment-1/exercise_2/model.py) (`ThreeLayerCNN`, `ThreeLayerMLP`, `count_trainable_parameters`).
-- **Training Pipeline:** [`exercise_2/train.py`](file:///c:/Users/Asus/Desktop/AI&ML/PUSL3123-AI-ML-Assessment-1/exercise_2/train.py) (Deterministic pipeline with automated archive repair).
-- **Visualization Artifact:** `exercise_2_comparison.png` (Training and validation loss and accuracy comparative curves).
-- **Traceability Documentation:** [`exercise_2/README.md`](file:///c:/Users/Asus/Desktop/AI&ML/PUSL3123-AI-ML-Assessment-1/exercise_2/README.md) and [`exercise_2/EXERCISE_2_REPORT.md`](file:///c:/Users/Asus/Desktop/AI&ML/PUSL3123-AI-ML-Assessment-1/exercise_2/EXERCISE_2_REPORT.md).
+- **Jupyter Notebook:** [`../notebooks/Exercise_2_CNN.ipynb`](../notebooks/Exercise_2_CNN.ipynb).
+- **Model Definitions:** [`model.py`](model.py) (`ThreeLayerCNN`, `ThreeLayerMLP`, `count_trainable_parameters`).
+- **Training Pipeline:** [`train.py`](train.py).
+- **Visualization Artifact:** [`exercise_2_cnn_vs_mlp_curves.png`](exercise_2_cnn_vs_mlp_curves.png) (Training and validation loss and accuracy comparative curves).
+- **Traceability Documentation:** This report and [`../docs/assessment-requirements.md`](../docs/assessment-requirements.md).

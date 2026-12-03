@@ -28,14 +28,21 @@ checkpoints/*
 !checkpoints/.gitkeep
 # Keep generated data out of Git; add a documented data policy if the official brief requires otherwise.
 data/
+exercise_2/data/
+notebooks/data/
 
 # Python packaging/build
 build/
 dist/
 *.egg-info/
+.pytest_cache/
+.coverage
 
 #Exercise - 2
 scratch/
 
 # Exercise 4 - Previous training backups
 exercise_4/results/previous_runs_backup_*/
+# Future timestamped Exercise 4 runs are generated locally; preserve any
+# already-tracked completed run while preventing accidental new bulk artefacts.
+exercise_4/results/runs/*/

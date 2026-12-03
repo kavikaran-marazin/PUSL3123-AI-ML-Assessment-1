@@ -1,35 +1,54 @@
-﻿# PUSL3123 – AI and Machine Learning
+# PUSL3123 – AI and Machine Learning Assessment 1
 
-Assessment 1 project workspace for a two-member collaborative project at the University of Plymouth.
+## Project Overview
 
-## Assessment scope
+This project implements four machine learning exercises using PyTorch and the CIFAR-10 image classification dataset.
 
-The project brief supplied by the student describes CIFAR-10 image classification in PyTorch across four exercises: MLP, CNN, Regularisation and Generalisation, and Model Width and Depth. These are the only assessment details recorded here. The full official brief was not present when this scaffold was created; see [assessment requirements](docs/assessment-requirements.md) and verify all details against the official brief before implementation.
+## Exercises
 
-## Project layout
+| Exercise | Topic | Notebook |
+|---|---|---|
+| Exercise 1 | Multi-Layer Perceptron (MLP) | `exercise_1_mlp.ipynb` |
+| Exercise 2 | Convolutional Neural Network (CNN) | `Exercise_2_CNN.ipynb` |
+| Exercise 3 | Regularisation and Generalisation | `Exercise_3_Regularisation.ipynb` |
+| Exercise 4 | Width and Depth | `Exercise_4_Width_Depth.ipynb` |
 
-- `.ai/` — instructions, shared context, workflow, standards, experiment rules, and handover guidance for AI-assisted work.
-- `.github/` — repository contribution guidance and collaboration expectations.
-- `docs/` — assessment traceability and project documentation.
-- `notebooks/` — exploratory or presentation notebooks, if the brief and team workflow call for them.
-- `src/` — reusable code, organized by data, models, training, evaluation, and utilities.
-- `experiments/` — results, plots, and logs associated with documented runs.
-- `checkpoints/` — model checkpoints (normally kept out of Git unless the brief requires otherwise).
-- `reports/` — assessment report materials and final deliverables.
+## Requirements
 
-## Getting started
+Python 3.12 is recommended.
 
-1. Read `.ai/AI_INSTRUCTIONS.md` and `.ai/PROJECT_CONTEXT.md`.
-2. Add the official assessment brief to the project or record its authoritative location, then reconcile `docs/assessment-requirements.md` with it.
-3. Agree roles and communication with both members using `.ai/WORKFLOW.md`.
-4. Before coding, confirm deliverables, constraints, dataset handling, and submission rules directly from the official brief.
+Install the required dependencies:
 
-No models, experiments, dataset downloads, or environment setup are included in this initial scaffold.
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-## Team
+## Dataset
 
-Record both collaborators and their agreed responsibilities in `docs/team-and-handover.md`. Do not commit personal credentials or private contact details.
+This project uses the CIFAR-10 dataset. The notebooks prepare and load the dataset using PyTorch/Torchvision. The dataset will be downloaded automatically when required.
 
-## Dependencies
+## Running the Notebooks
 
-`requirements.txt` is intentionally a placeholder until the official brief and team environment are reviewed. Do not install packages based on assumptions.
+1. Create and activate a Python virtual environment.
+2. Install the dependencies.
+3. Start Jupyter Notebook from the project root:
+
+```bash
+jupyter notebook
+```
+
+4. Open the `notebooks` folder.
+5. Run the required exercise notebook.
+
+## Supporting Python Files
+
+- `exercise_2/` contains the CNN model and training scripts.
+- `exercise_4/` contains the width/depth model and training scripts.
+- Exercise 1 and Exercise 3 implementations are provided in their respective notebooks.
+
+## Results and Reproducibility
+
+Saved experiment results and graphs are included where applicable. Exercise 4 uses a previously completed experiment run for analysis. Running its training script starts a new experiment run.
+
+Refer to the notebooks and supporting files for implementation and experiment details.
