@@ -103,6 +103,19 @@ $$\mathbf{\text{Total Trainable MLP Parameters}} = 786,688 + 32,896 + 1,290 = \m
 
 ---
 
+
+### 4.1 Architecture Comparison Caveat
+
+The two MLPs referred to in this project are different sizes. They are not an architecture-matched control:
+
+| Model | Architecture | Trainable parameters | Evidence |
+|---|---|---:|---|
+| Exercise 1 MLP | 3072 → 512 → 256 → 10 | 1,707,274 | `exercise_1/results/mlp_results.json` |
+| Exercise 2 comparison MLP | 3072 → 256 → 128 → 10 | 820,874 | `exercise_2/model.py` (`ThreeLayerMLP`), `exercise_2/results/exercise_2_results.json` |
+
+The Exercise 2 comparison MLP was trained once as recorded and has not been changed or retrained. Because the CNN and the comparison MLP also differ in parameter count, the Exercise 2 comparison is not a controlled architecture-matched experiment. The Exercise 2 MLP also uses different training settings from Exercise 1 (10 epochs and batch size 128 in Exercise 1; 15 epochs and batch size 64 in Exercise 2). Performance differences in Sections 5 and 6 should therefore be read as differences between these two specific models under the Exercise 2 settings, not as evidence that convolution alone causes the difference.
+
+
 ## 5. Empirical Results: All 15 Epochs Recorded
 
 The following table presents the epoch-by-epoch training and validation metrics recorded during the verified experiment execution.
