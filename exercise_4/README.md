@@ -12,14 +12,16 @@ The notebook is intentionally analysis-only. Training is kept in `train.py` so o
 
 ## Six experiment configurations
 
-| Study | Configuration | Convolutional layers | Trainable layers |
-|---|---|---:|---:|
-| Width | Narrow: `8-16` | 2 | 3 |
-| Width | Medium: `16-32` | 2 | 3 |
-| Width | Wide: `32-64` | 2 | 3 |
-| Depth | Shallow: `2 Conv` | 2 | 3 |
-| Depth | Medium: `3 Conv` | 3 | 4 |
-| Depth | Deep: `4 Conv` | 4 | 5 |
+| Study | Internal key | Displayed label | Configuration | Convolutional layers | Trainable layers |
+|---|---|---|---|---:|---:|
+| Width | `width_narrow` | Width 1: Narrow | `8-16` | 2 | 3 |
+| Width | `width_medium` | Width 2: Medium | `16-32` | 2 | 3 |
+| Width | `width_wide` | Width 3: Wide | `32-64` | 2 | 3 |
+| Depth | `depth_2` | Depth 1: Shallow | `2 Conv` | 2 | 3 |
+| Depth | `depth_3` | Depth 2: Medium | `3 Conv` | 3 | 4 |
+| Depth | `depth_4` | Depth 3: Deep | `4 Conv` | 4 | 5 |
+
+The depth key names identify the number of convolutional layers (`depth_2`, `depth_3` and `depth_4`), while the displayed labels number the three depth-study entries as Depth 1, Depth 2 and Depth 3. Thus `depth_2` is the displayed “Depth 1: Shallow” configuration, `depth_3` is “Depth 2: Medium”, and `depth_4` is “Depth 3: Deep”. This mapping follows `EXPERIMENT_CONFIGS` in `model.py` and is not a separate architectural variation.
 
 Width experiments vary channel counts while keeping two convolutional stages. Depth experiments add convolutional layers while keeping the channel width at 32. Every model uses ReLU activations, two max-pooling operations and a final linear classifier.
 
@@ -34,6 +36,8 @@ The script loads CIFAR-10 and applies `ToTensor()` followed by channel normaliza
 All six experiments use the same conditions: seed 42, batch size 64, 15 epochs, Adam, learning rate 0.001 and `CrossEntropyLoss`.
 
 For each configuration, `train.py` records training and validation loss/accuracy, evaluates the held-out test set, saves a checkpoint and writes an individual JSON result. It then creates the consolidated JSON history, CSV comparison, four graphs, a manifest and a completion marker. Artifact validation must pass before `run_complete.json` is written.
+
+The comparison CSV reports final epoch-15 training and validation metrics. Each result also records the best validation accuracy observed across the 15 epochs. Test loss and test accuracy are evaluated using the final epoch-15 model state; no best-validation checkpoint is restored for test evaluation.
 
 ## Dependencies
 
@@ -82,3 +86,5 @@ To inspect a specific completed run, set `EXERCISE_4_RUN_ID` to that run directo
 ## Reproducibility and preservation
 
 The completed run is preserved as assessment evidence. Do not delete, move or overwrite its checkpoints, JSON files, CSV, manifest, completion marker or graphs. If a new experiment is intentionally required, run `train.py`; the new run will be isolated in its own timestamped directory.
+
+Conclusions drawn from the run apply only to these six tested configurations, the recorded CIFAR-10 split, the single seed (42), and the stated 15-epoch training conditions. They should not be generalised to all CNN architectures or other hyperparameter settings.
