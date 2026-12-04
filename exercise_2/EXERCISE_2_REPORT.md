@@ -12,13 +12,15 @@
 
 The objective of Exercise 2 is to replace the Multi-Layer Perceptron (MLP) with a Convolutional Neural Network (CNN) containing exactly three trainable layers, and critically investigate the influence of convolutional operations on image classification performance.
 
-Using the CIFAR-10 dataset under strictly controlled, identical training settings (Adam optimizer, learning rate $\eta = 0.001$, batch size 64, 15 epochs, identical 45,000/5,000 train-validation partition, and held-out 10,000 test set), both models were trained and comprehensively evaluated.
+Using the CIFAR-10 dataset with the same seeded 45,000/5,000 train-validation partition and held-out 10,000-image test set, both models were trained with Adam ($\eta = 0.001$), batch size 64 and 15 epochs in this Exercise 2 run. The comparison is controlled within this notebook, but it is not an architecture-only comparison with Exercise 1 because the MLP architecture and training conditions differ.
 
-### ### Key Experimental Findings:
+### Key Experimental Findings
 
 1. **Superior Classification Accuracy:** The 3-layer CNN achieved a test accuracy of **69.24%**, outperforming the 3-layer comparison MLP (**50.78%**) by **18.46 percentage points**.
 2. **Drastic Parameter Reduction:** The CNN utilized only **25,578 trainable parameters**, compared to **820,874** in the comparison MLP, representing a **96.88% reduction** in trainable parameters.
 3. **Improved Generalisation:** The CNN achieved a final training accuracy of **78.17%** and validation accuracy of **69.02%**, with training loss of **0.6246** and validation loss of **0.9395**. In comparison, the MLP achieved 74.06% training accuracy but only 50.78% validation accuracy, with validation loss increasing to 1.7805. These results indicate substantially better generalisation by the CNN on CIFAR-10.
+
+The CNN reached its best validation accuracy (**69.76%**) at epoch 11, but the saved test loss (**0.9596**) and test accuracy (**69.24%**) were calculated using the model state at the final epoch (15). The test result therefore describes the final-epoch model, not the best-validation checkpoint.
 
 ---
 
@@ -28,8 +30,8 @@ Using the CIFAR-10 dataset under strictly controlled, identical training setting
 |---|---|---|---|
 | **REQ-1** | Develop a CNN with three trainable layers. Pooling and activation operations may be included as required. | Implemented in `model.py` (`ThreeLayerCNN`): two 2D convolutional layers and one fully connected layer. | Verified (3 weight layers) |
 | **REQ-2** | Train and evaluate the CNN using the same dataset partitions as Exercise 1. | Exactly 45,000 train / 5,000 validation images partitioned via seeded `random_split`; 10,000 test images preserved. | Verified (Identical split) |
-| **REQ-3** | Use comparable training settings wherever practical. | Adam ($\beta_1=0.9, \beta_2=0.999$, lr=0.001), CrossEntropyLoss, batch size 64, 15 epochs. | Verified (Identical settings) |
-| **REQ-4** | Compare MLP and CNN using classification accuracy, training and validation loss, and model parameter counts. | Full epoch-by-epoch tracking, confusion/performance metrics, parameter counting, and side-by-side tables. | Verified (Comparative metrics recorded) |
+| **REQ-3** | Use comparable training settings wherever practical. | Adam ($\beta_1=0.9, \beta_2=0.999$, lr=0.001), CrossEntropyLoss, batch size 64, 15 epochs for both models in this Exercise 2 run. | Verified within Exercise 2; not identical to Exercise 1 conditions |
+| **REQ-4** | Compare MLP and CNN using classification accuracy, training and validation loss, and model parameter counts. | Full epoch-by-epoch accuracy/loss histories, parameter counting, and side-by-side tables. | Verified (Recorded metrics only) |
 | **REQ-5** | Discuss differences in performance and explain how convolutional operations influence image feature learning. | In-depth theoretical and empirical analysis of spatial hierarchy, weight sharing, and receptive fields. | Verified (Report Section 6) |
 
 ---
@@ -101,9 +103,22 @@ $$\mathbf{\text{Total Trainable MLP Parameters}} = 786,688 + 32,896 + 1,290 = \m
 
 ---
 
-#### 5. Empirical Results: All 15 Epochs Recorded
+### 4.1 Architecture Comparison Caveat
+
+The two MLPs referred to in this project are different sizes. They are not an architecture-matched control:
+
+| Model | Architecture | Trainable parameters | Evidence |
+|---|---|---:|---|
+| Exercise 1 MLP | 3072 → 512 → 256 → 10 | 1,707,274 | `exercise_1/results/mlp_results.json` |
+| Exercise 2 comparison MLP | 3072 → 256 → 128 → 10 | 820,874 | `exercise_2/model.py` (`ThreeLayerMLP`), `exercise_2/results/exercise_2_results.json` |
+
+The Exercise 2 comparison MLP was trained once as recorded and has not been changed or retrained. Because the CNN and the comparison MLP also differ in parameter count, the Exercise 2 comparison is not a controlled architecture-matched experiment. The Exercise 2 MLP also uses different training settings from Exercise 1 (10 epochs and batch size 128 in Exercise 1; 15 epochs and batch size 64 in Exercise 2). Performance differences in Sections 5 and 6 should therefore be read as differences between these two specific models under the Exercise 2 settings, not as evidence that convolution alone causes the difference.
+
+## 5. Empirical Results: All 15 Epochs Recorded
 
 The following table presents the epoch-by-epoch training and validation metrics recorded during the verified experiment execution.
+
+The notebook records loss and accuracy only. It does not calculate a confusion matrix, precision or recall, so those metrics are intentionally not reported here.
 
 | Epoch | CNN Train Loss | CNN Train Acc (%) | CNN Val Loss | CNN Val Acc (%) | MLP Train Loss | MLP Train Acc (%) | MLP Val Loss | MLP Val Acc (%) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -123,7 +138,7 @@ The following table presents the epoch-by-epoch training and validation metrics 
 | 14 | 0.6364 | 77.88 | 0.9673 | 68.88 | 0.7595 | 72.85 | 1.7371 | 51.66 |
 | 15 | 0.6246 | 78.17 | 0.9395 | 69.02 | 0.7322 | 74.06 | 1.7805 | 50.78 |
 
-### ### 5.1 Final Evaluation Summary (Requirement 4)
+### 5.1 Final Evaluation Summary (Requirement 4)
 
 | Metric | 3-Layer MLP Baseline | 3-Layer CNN (Exercise 2) | Difference |
 |---|---:|---:|---:|
@@ -150,17 +165,19 @@ In an image classification task, an object feature (e.g., an animal's eye or a v
 - **Parameter Efficiency:** Because the weights are tied, 16 filters in the first layer require only 448 parameters, yet they process $32 \times 32 \times 3 = 3,072$ inputs. As proven in our experiment, this reduces the parameter count from 820,874 down to 25,578.
 - **Translation Equivariance:** If an input pattern shifts by $(\Delta x, \Delta y)$, its response on the feature map shifts by the exact same offset: $f(g(x)) = g(f(x))$. When paired with `MaxPool2d`, the network acquires **local translation invariance**, ensuring that minor shifts or object movements do not perturb the classification decision.
 
-###### 6.3 Analysis of Overfitting and Generalisation Gap
+### 6.3 Analysis of Overfitting and Generalisation Gap
 
 The experimental results demonstrate different generalisation behaviours between the MLP and CNN architectures.
 
 - **MLP Generalisation:** The MLP training loss continuously decreased from 1.6663 to 0.7322, while its training accuracy increased from 41.24% to 74.06%. However, its validation accuracy remained around 50–52%, reaching a maximum of 52.18% at Epoch 8. Validation loss increased from 1.5646 to 1.7805 by Epoch 15. This divergence between training and validation performance indicates overfitting, suggesting that the MLP learned training-specific patterns that did not generalise effectively to unseen data.
 
-- **CNN Generalisation:** The CNN achieved a final training accuracy of 78.17% and validation accuracy of 69.02%. Its best validation accuracy was 69.76% at Epoch 11. Training loss decreased consistently, while validation loss fluctuated between epochs but remained substantially lower than the MLP's final validation loss. The CNN's test accuracy of 69.24% was close to its final validation accuracy, indicating consistent performance on the held-out test set.
+- **CNN Generalisation:** The CNN achieved a final training accuracy of 78.17% and validation accuracy of 69.02%. Its best validation accuracy was 69.76% at Epoch 11. Training loss decreased consistently, while validation loss fluctuated between epochs but remained substantially lower than the MLP's final validation loss. The saved test accuracy of 69.24% was obtained by evaluating the final epoch-15 model, rather than restoring the epoch-11 best-validation state; it is therefore not a best-checkpoint test result.
 
 - **Comparative Interpretation:** The CNN demonstrated stronger generalisation than the MLP. Its convolutional structure uses local receptive fields and shared weights, which reduce the number of trainable parameters and introduce useful spatial inductive biases for image classification. The experimental results support the effectiveness of these architectural properties for CIFAR-10 classification.
 
-The comparison is not a fully controlled architecture-only experiment. The comparison MLP is `3072 → 256 → 128 → 10` with 820,874 parameters, whereas Exercise 1 uses `3072 → 512 → 256 → 10` with 1,707,274 parameters. This notebook also uses batch size 64 and 15 epochs, while Exercise 1 used batch size 128 and 10 epochs. These results therefore compare the recorded CNN with this smaller MLP under the recorded settings; they do not isolate convolution as the only causal difference.
+The comparison is not a fully controlled architecture-only experiment. The comparison MLP is `3072 → 256 → 128 → 10` with 820,874 parameters, whereas Exercise 1 uses `3072 → 512 → 256 → 10` with 1,707,274 parameters. This notebook also uses batch size 64 and 15 epochs, while Exercise 1 used batch size 128 and 10 epochs. These differences affect optimisation, capacity and the amount of training, so the results compare the recorded CNN with this smaller MLP under the recorded settings; they do not isolate convolution as the only causal difference. Exercise 1's separately recorded MLP test accuracy was 52.94%, but it must not be combined with the 50.78% Exercise 2 comparison-MLP result as though the experiments were controlled replicates.
+
+The CNN test accuracies reported across the project also come from separate experiments: Exercise 2 reports 69.24%, Exercise 3's baseline reports 69.39%, and Exercise 4's medium configuration reports 68.95%. They use separate experiment executions and should not be treated as one identical CNN run or substituted for one another.
 
 
 ### 6.4 Hierarchical Feature Representation

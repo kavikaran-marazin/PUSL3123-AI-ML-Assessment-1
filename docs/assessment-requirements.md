@@ -320,7 +320,7 @@ Use this table to connect each official requirement to its implementation and ev
 | EX1-03 | Training and test performance | Page 5 | [`exercise_1/results/mlp_results.json`](../exercise_1/results/mlp_results.json) and notebook outputs | Verified |
 | EX1-04 | Training and validation loss plots | Page 5 | [`exercise_1/graphs/mlp_loss.png`](../exercise_1/graphs/mlp_loss.png) | Verified |
 | EX2-01 | Three trainable CNN layers | Page 5 | [`notebooks/Exercise_2_CNN.ipynb`](../notebooks/Exercise_2_CNN.ipynb) and [`exercise_2/model.py`](../exercise_2/model.py) | Verified |
-| EX2-02 | Same dataset partitions and comparable settings | Page 5 | Exercise 2 notebook configuration and [`exercise_2/results/exercise_2_results.json`](../exercise_2/results/exercise_2_results.json) | Verified |
+| EX2-02 | Same dataset partitions and comparable settings | Page 5 | Exercise 2 notebook configuration and [`exercise_2/results/exercise_2_results.json`](../exercise_2/results/exercise_2_results.json) | Partially Verified |
 | EX2-03 | MLP/CNN comparison | Page 5 | Comparison JSON, [`exercise_2/exercise_2_cnn_vs_mlp_curves.png`](../exercise_2/exercise_2_cnn_vs_mlp_curves.png) and [`EXERCISE_2_REPORT.md`](../exercise_2/EXERCISE_2_REPORT.md) | Verified |
 | EX3-01 | Independent dropout and augmentation experiments | Pages 5–6 | [`notebooks/Exercise_3_Regularisation.ipynb`](../notebooks/Exercise_3_Regularisation.ipynb) and saved experiment artifacts | Verified |
 | EX3-02 | Consistent partitions and conditions | Page 6 | [`exercise_3/results/experiment_config.json`](../exercise_3/results/experiment_config.json) and notebook split code | Verified |
@@ -334,6 +334,35 @@ Use this table to connect each official requirement to its implementation and ev
 | SUB-02 | Four separate Jupyter Notebooks in ZIP | Page 7 | Source code ZIP; Exercise 4 supporting scripts require inclusion/confirmation | Pending |
 | SUB-03 | Include dependencies and reproduction instructions | Page 7 | [`requirements.txt`](../requirements.txt), platform requirements files and repository README files | Verified |
 | AI-01 | Follow Assisted Work policy and declare AI use | Pages 7 and 14 | AI declaration | Pending |
+
+---
+
+## 11A. Verification Record (2026-12-04)
+
+Each `Verified` claim in Section 11 was checked against primary files: notebooks, scripts, authoritative JSON/CSV results, graphs and the brief. Earlier audit documents were not treated as proof on their own. Paths are relative to the source package root.
+
+| ID | Status | Evidence | Notes |
+|---|---|---|---|
+| DATA-01 | Verified | `notebooks/exercise_1_mlp.ipynb`, `notebooks/Exercise_2_CNN.ipynb`, `notebooks/Exercise_3_Regularisation.ipynb`, `notebooks/Exercise_4_Width_Depth.ipynb` (each references `torchvision.datasets.CIFAR10`); `exercise_2/train.py`; `exercise_4/train.py` | None |
+| DATA-02 | Verified | Split output: `notebooks/exercise_1_mlp.ipynb` cell 4 (45,000 / 5,000 / 10,000); `notebooks/Exercise_3_Regularisation.ipynb` cell 3 output; `exercise_2/train.py` `get_dataloaders` (seed 42; test loader used only after training); `exercise_4/train.py` train/validation/test loaders; best-epoch selection uses validation only | None |
+| EX1-01 | Verified | `notebooks/exercise_1_mlp.ipynb` architecture output (Linear 3072→512, 512→256, 256→10; 1,707,274 parameters); `exercise_1/README.md` | None |
+| EX1-02 | Verified | `notebooks/exercise_1_mlp.ipynb` training cells (CrossEntropyLoss, Adam, learning rate 0.001, training and evaluation outputs) | None |
+| EX1-03 | Verified | `exercise_1/results/mlp_results.json` (final train accuracy 71.23, test accuracy 52.94); notebook outputs | None |
+| EX1-04 | Verified | `exercise_1/graphs/mlp_loss.png` (training and validation loss, 10 epochs); separate accuracy plot | Plot shows loss only; accuracy plot is a separate file |
+| EX2-01 | Verified | `exercise_2/model.py` (`ThreeLayerCNN`: Conv2d, Conv2d, Linear); `notebooks/Exercise_2_CNN.ipynb` | None |
+| EX2-02 | Partially Verified | Partitions: `exercise_2/train.py` and Exercise 2 notebook output (45,000 / 5,000 / 10,000). Settings: `exercise_2/results/exercise_2_results.json` matches Exercises 3–4 (15 epochs, batch 64, Adam, lr 0.001) but differs from Exercise 1 (10 epochs, batch 128) | Partition evidence complete. Comparability of settings with Exercise 1 is not complete. Documented in `exercise_2/EXERCISE_2_REPORT.md` Section 4.1. |
+| EX2-03 | Verified | `exercise_2/results/exercise_2_results.json` (both models, per-epoch histories, parameter counts); `exercise_2/exercise_2_cnn_vs_mlp_curves.png`; `exercise_2/EXERCISE_2_REPORT.md` | The MLPs are different sizes, so the comparison is not architecture-matched (see Section 4.1). |
+| EX3-01 | Verified | `notebooks/Exercise_3_Regularisation.ipynb` baseline, dropout and augmentation cells; saved model artifacts | None |
+| EX3-02 | Verified | `exercise_3/results/experiment_config.json` (seed 42, batch 64, 15 epochs, 45,000 / 5,000 / 10,000); notebook split output | None |
+| EX3-03 | Verified | `exercise_3/results/exercise_3_comparison.csv`; comparison graphs (values checked against CSV) | The augmentation model's negative gap arises because training accuracy is measured on augmented images. |
+| EX4-01 | Verified | `exercise_4/model.py` width configurations; completed run manifest | None |
+| EX4-02 | Verified | `exercise_4/model.py` depth configurations; completed run manifest | None |
+| EX4-03 | Verified | Six result JSON files in the completed run; `run_complete.json` records validated experiment count 6 | None |
+| EX4-04 | Verified | `experiment_histories.json` (six keys); `exercise_4_comparison.csv` | None |
+| EX4-05 | Verified | Four graphs in the completed run and discussion in the Exercise 4 notebook Section 9 | Section 5 notebook markdown formatting was corrected to use real line breaks. |
+| SUB-03 | Verified | `requirements.txt`, platform requirements files, `README.md`, `exercise_1/README.md`, `exercise_4/README.md`, `submission_staging/source/STAGING_README.md` | None |
+
+No `Verified` claim lacked evidence, so no item is marked `Not Verified`. Items marked `Pending` (SUB-01, SUB-02, AI-01) remain pending because they require final report, package and declaration actions.
 
 ---
 
@@ -358,5 +387,5 @@ Update this document only when:
 
 Keep the distinction between official requirements, recommended practices, team decisions and unverified details.
 
-**Last reviewed:** 2026-11-21  
+**Last reviewed:** 2026-12-04
 **Review status:** Transcribed from the available official assessment brief; verify any future clarifications with the module team.
